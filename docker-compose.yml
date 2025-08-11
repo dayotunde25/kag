@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - DATABASE_URL=postgresql://kag_user:kag_password@db:5432/kag_homes
+      - SECRET_KEY=your-production-secret-key
+      - JWT_SECRET_KEY=your-jwt-secret-key
+      - PAYSTACK_SECRET_KEY=your-paystack-secret-key
+      - PAYSTACK_PUBLIC_KEY=your-paystack-public-key
+      - PAYMENT_ENABLED=True
+      - MAIL_SERVER=smtp.gmail.com
+      - MAIL_PORT=587
+      - MAIL_USE_TLS=True
+      - MAIL_USERNAME=your-email@gmail.com
+      - MAIL_PASSWORD=your-email-password
+      - MAIL_DEFAULT_SENDER=your-email@gmail.com
+      - SITE_NAME=KAG Homes Nigeria
+      - SITE_URL=http://localhost:5000
+      - COMPANY_PHONE=+234-800-123-4567
+      - COMPANY_EMAIL=info@kaghomes.ng
+      - COMPANY_ADDRESS=123 Victoria Island, Lagos, Nigeria
+      - WHATSAPP_NUMBER=2348001234567
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./instance:/app/instance
+    restart: unless-stopped
+
+  db:
+    image: postgres:13
+    environment:
+      - POSTGRES_DB=kag_homes
+      - POSTGRES_USER=kag_user
+      - POSTGRES_PASSWORD=kag_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./instance/static:/var/www/static:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block title %}{{ property.title }} - {{ config.SITE_NAME }}{% endblock %}
+{% block description %}{{ property.description[:160] if property.description else 'Premium property for sale in ' + property.city + ', ' + property.state }}{% endblock %}
+
+{% block og_title %}{{ property.title }}{% endblock %}
+{% block og_description %}{{ property.description[:160] if property.description else 'Premium property for sale' }}{% endblock %}
+{% block og_image %}{% if property.images %}{{ config.SITE_URL }}/{{ property.images[0].file_path }}{% else %}{{ config.SITE_URL }}/static/images/logo-og.jpg{% endif %}{% endblock %}
+
+{% block content %}
+<!-- Property Header -->
+<section class="bg-white py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="text-sm text-gray-500 mb-4">
+            <a href="{{ url_for('main.index') }}" class="hover:text-blue-600">Home</a>
+            <span class="mx-2">/</span>
+            <a href="{{ url_for('main.properties') }}" class="hover:text-blue-600">Properties</a>
+            <span class="mx-2">/</span>
+            <span class="text-gray-900">{{ property.title }}</span>
+        </nav>
+        
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ property.title }}</h1>
+                <p class="text-gray-600 flex items-center mb-4">
+                    <i class="fas fa-map-marker-alt mr-2 text-blue-500"></i>
+                    {{ property.address_line1 }}{% if property.address_line2 %}, {{ property.address_line2 }}{% endif %}, {{ property.city }}, {{ property.state }}
+                </p>
+                <div class="flex items-center space-x-4">
+                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                        {{ property.property_type.value.title() }}
+                    </span>
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                        {{ property.status.value.replace('_', ' ').title() }}
+                    </span>
+                    <span class="text-gray-500 text-sm">Code: {{ property.property_code }}</span>
+                </div>
+            </div>
+            
+            <div class="mt-4 lg:mt-0 text-right">
+                <div class="text-3xl font-bold text-blue-600 mb-2">₦{{ "{:,.0f}".format(property.price) }}</div>
+                {% if property.status.value == 'FOR_RENT' %}
+                <p class="text-gray-500">per month</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Property Images -->
+<section class="bg-gray-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {% if property.images %}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Main Image -->
+            <div class="lg:col-span-2">
+                <img id="mainImage" src="{{ url_for('main.uploaded_file', filename=property.images[0].file_path) }}" 
+                     alt="{{ property.title }}" 
+                     class="w-full h-96 object-cover rounded-lg cursor-pointer"
+                     onclick="openLightbox(0)">
+            </div>
+            
+            <!-- Thumbnail Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-1 gap-4">
+                {% for image in property.images[1:5] %}
+                <img src="{{ url_for('main.uploaded_file', filename=image.file_path) }}" 
+                     alt="{{ image.alt_text or property.title }}" 
+                     class="w-full h-44 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity"
+                     onclick="changeMainImage('{{ url_for('main.uploaded_file', filename=image.file_path) }}')">
+                {% endfor %}
+                
+                {% if property.images|length > 5 %}
+                <div class="relative">
+                    <img src="{{ url_for('main.uploaded_file', filename=property.images[5].file_path) }}" 
+                         alt="{{ property.title }}" 
+                         class="w-full h-44 object-cover rounded-lg cursor-pointer"
+                         onclick="openLightbox(5)">
+                    <div class="absolute inset-0 bg-black bg-opacity-50 rounded-lg flex items-center justify-center cursor-pointer"
+                         onclick="openLightbox(5)">
+                        <span class="text-white font-semibold">+{{ property.images|length - 5 }} more</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-gray-200 h-96 rounded-lg flex items-center justify-center">
+            <i class="fas fa-home text-6xl text-gray-400"></i>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Property Details -->
+<section class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                <!-- Property Info -->
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Property Details</h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                        {% if property.bedrooms %}
+                        <div class="text-center">
+                            <div class="feature-icon mx-auto mb-2">
+                                <i class="fas fa-bed"></i>
+                            </div>
+                            <div class="font-semibold">{{ property.bedrooms }}</div>
+                            <div class="text-sm text-gray-500">Bedrooms</div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if property.bathrooms %}
+                        <div class="text-center">
+                            <div class="feature-icon mx-auto mb-2">
+                                <i class="fas fa-bath"></i>
+                            </div>
+                            <div class="font-semibold">{{ property.bathrooms }}</div>
+                            <div class="text-sm text-gray-500">Bathrooms</div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if property.parking_spaces %}
+                        <div class="text-center">
+                            <div class="feature-icon mx-auto mb-2">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <div class="font-semibold">{{ property.parking_spaces }}</div>
+                            <div class="text-sm text-gray-500">Parking</div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if property.land_size %}
+                        <div class="text-center">
+                            <div class="feature-icon mx-auto mb-2">
+                                <i class="fas fa-ruler-combined"></i>
+                            </div>
+                            <div class="font-semibold">{{ property.land_size }}</div>
+                            <div class="text-sm text-gray-500">Land Size</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if property.description %}
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Description</h3>
+                        <div class="text-gray-600 leading-relaxed">
+                            {{ property.description|replace('\n', '<br>')|safe }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if property.features %}
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Features & Amenities</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            {% for feature in property.features %}
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-2"></i>
+                                <span class="text-gray-700">{{ feature }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Map -->
+                {% if property.latitude and property.longitude %}
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Location</h2>
+                    <div id="map" class="h-96 rounded-lg"></div>
+                </div>
+                {% endif %}
+                
+                <!-- Related Properties -->
+                {% if related_properties %}
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Similar Properties</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {% for related in related_properties %}
+                        <div class="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                            {% if related.images %}
+                            <img src="{{ url_for('main.uploaded_file', filename=related.images[0].file_path) }}" 
+                                 alt="{{ related.title }}" 
+                                 class="w-full h-32 object-cover">
+                            {% else %}
+                            <div class="w-full h-32 bg-gray-200 flex items-center justify-center">
+                                <i class="fas fa-home text-2xl text-gray-400"></i>
+                            </div>
+                            {% endif %}
+                            <div class="p-4">
+                                <h3 class="font-semibold text-gray-900 mb-2">{{ related.title }}</h3>
+                                <p class="text-blue-600 font-bold">₦{{ "{:,.0f}".format(related.price) }}</p>
+                                <a href="{{ url_for('main.property_detail', slug=related.slug) }}" 
+                                   class="text-sm text-blue-600 hover:text-blue-800">View Details →</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <!-- Contact Form -->
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-8 sticky top-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6">Interested in this property?</h3>
+                    
+                    <form id="inquiryForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                            <input type="text" name="name" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                            <input type="email" name="email" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                            <input type="tel" name="phone" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                            <textarea name="message" rows="4" required 
+                                      placeholder="I'm interested in this property. Please contact me with more details."
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                            <i class="fas fa-paper-plane mr-2"></i>Send Inquiry
+                        </button>
+                    </form>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex space-x-3">
+                            <a href="tel:{{ config.COMPANY_PHONE }}" 
+                               class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center py-3 rounded-lg font-semibold transition-colors">
+                                <i class="fas fa-phone mr-2"></i>Call
+                            </a>
+                            <a href="https://wa.me/{{ config.WHATSAPP_NUMBER }}?text=I'm%20interested%20in%20{{ property.title|urlencode }}%20({{ property.property_code }})" 
+                               target="_blank"
+                               class="flex-1 bg-green-500 hover:bg-green-600 text-white text-center py-3 rounded-lg font-semibold transition-colors">
+                                <i class="fab fa-whatsapp mr-2"></i>WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                    
+                    {% if property.brochure %}
+                    <div class="mt-4">
+                        <a href="{{ url_for('main.uploaded_file', filename=property.brochure) }}" 
+                           target="_blank"
+                           class="w-full bg-gray-600 hover:bg-gray-700 text-white text-center py-3 rounded-lg font-semibold transition-colors block">
+                            <i class="fas fa-download mr-2"></i>Download Brochure
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Agent Info -->
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Contact Agent</h3>
+                    <div class="flex items-center mb-4">
+                        <img src="{{ url_for('static', filename='images/agent-avatar.jpg') }}" 
+                             alt="Agent" 
+                             class="w-16 h-16 rounded-full mr-4 object-cover">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">KAG Homes Team</h4>
+                            <p class="text-gray-600">Property Specialist</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center">
+                            <i class="fas fa-phone mr-3 text-blue-500"></i>
+                            <a href="tel:{{ config.COMPANY_PHONE }}" class="text-gray-700 hover:text-blue-600">{{ config.COMPANY_PHONE }}</a>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope mr-3 text-blue-500"></i>
+                            <a href="mailto:{{ config.COMPANY_EMAIL }}" class="text-gray-700 hover:text-blue-600">{{ config.COMPANY_EMAIL }}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Image Lightbox -->
+<div id="lightbox" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden">
+    <div class="flex items-center justify-center h-full p-4">
+        <div class="relative max-w-4xl max-h-full">
+            <img id="lightboxImage" src="" alt="" class="max-w-full max-h-full object-contain">
+            <button onclick="closeLightbox()" 
+                    class="absolute top-4 right-4 text-white text-2xl hover:text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+            <button onclick="prevImage()" 
+                    class="absolute left-4 top-1/2 transform -translate-y-1/2 text-white text-2xl hover:text-gray-300">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button onclick="nextImage()" 
+                    class="absolute right-4 top-1/2 transform -translate-y-1/2 text-white text-2xl hover:text-gray-300">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Property images
+const propertyImages = [
+    {% for image in property.images %}
+    "{{ url_for('main.uploaded_file', filename=image.file_path) }}",
+    {% endfor %}
+];
+
+let currentImageIndex = 0;
+
+function changeMainImage(src) {
+    document.getElementById('mainImage').src = src;
+}
+
+function openLightbox(index) {
+    currentImageIndex = index;
+    document.getElementById('lightboxImage').src = propertyImages[index];
+    document.getElementById('lightbox').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+function prevImage() {
+    currentImageIndex = (currentImageIndex - 1 + propertyImages.length) % propertyImages.length;
+    document.getElementById('lightboxImage').src = propertyImages[currentImageIndex];
+}
+
+function nextImage() {
+    currentImageIndex = (currentImageIndex + 1) % propertyImages.length;
+    document.getElementById('lightboxImage').src = propertyImages[currentImageIndex];
+}
+
+// Keyboard navigation for lightbox
+document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('lightbox').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') prevImage();
+        if (e.key === 'ArrowRight') nextImage();
+    }
+});
+
+// Map initialization
+{% if property.latitude and property.longitude %}
+document.addEventListener('DOMContentLoaded', function() {
+    const map = L.map('map').setView([{{ property.latitude }}, {{ property.longitude }}], 15);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    L.marker([{{ property.latitude }}, {{ property.longitude }}])
+        .addTo(map)
+        .bindPopup('{{ property.title }}')
+        .openPopup();
+});
+{% endif %}
+
+// Inquiry form submission
+document.getElementById('inquiryForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    try {
+        const response = await fetch('/api/properties/{{ property.slug }}/inquiry', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert('Thank you for your inquiry! We will contact you soon.');
+            this.reset();
+        } else {
+            alert('Error: ' + (result.error || 'Failed to send inquiry'));
+        }
+    } catch (error) {
+        alert('Error: Failed to send inquiry. Please try again.');
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

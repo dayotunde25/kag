@@ -1,0 +1,95 @@
+[tool.black]
+line-length = 127
+target-version = ['py39', 'py310', 'py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | migrations
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 127
+known_first_party = ["app"]
+known_third_party = ["flask", "sqlalchemy", "pytest"]
+
+[build-system]
+requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kag-homes-nigeria"
+version = "1.0.0"
+description = "Real Estate Website for KAG Homes Nigeria"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "KAG Homes Nigeria", email = "info@kaghomes.ng"},
+]
+keywords = ["real estate", "property", "nigeria", "flask", "web application"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Framework :: Flask",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "Flask>=2.3.0",
+    "Flask-SQLAlchemy>=3.0.0",
+    "Flask-Migrate>=4.0.0",
+    "Flask-JWT-Extended>=4.5.0",
+    "Flask-CORS>=4.0.0",
+    "Flask-Mail>=0.9.0",
+    "Flask-Limiter>=3.5.0",
+    "Werkzeug>=2.3.0",
+    "SQLAlchemy>=2.0.0",
+    "Pillow>=10.0.0",
+    "python-dotenv>=1.0.0",
+    "marshmallow>=3.20.0",
+    "marshmallow-sqlalchemy>=0.29.0",
+    "requests>=2.31.0",
+    "gunicorn>=21.2.0",
+    "psycopg2-binary>=2.9.0",
+    "flasgger>=0.9.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-flask>=1.2.0",
+    "pytest-cov>=4.1.0",
+    "playwright>=1.39.0",
+    "flake8>=6.1.0",
+    "black>=23.9.0",
+    "isort>=5.12.0",
+    "safety>=2.3.0",
+    "bandit>=1.7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-username/kag-homes-nigeria"
+Documentation = "https://github.com/your-username/kag-homes-nigeria#readme"
+Repository = "https://github.com/your-username/kag-homes-nigeria.git"
+"Bug Tracker" = "https://github.com/your-username/kag-homes-nigeria/issues"
